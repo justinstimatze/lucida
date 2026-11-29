@@ -81,23 +81,26 @@ def _call_specialist(
     user_msg = f"{hint_block}Snippet:\n{snippet.strip()}\n\nContext:\n{context.strip() or '(none)'}"
 
     from tools.anthropic_retry import call_with_retry
+    from tools.llm_shape import ensure_tool_use, tool_kwargs
 
     try:
-        response = call_with_retry(
-            lambda: client.messages.create(
-                model=model,
-                max_tokens=2048,
-                system=[
-                    {
-                        "type": "text",
-                        "text": system_prompt,
-                        "cache_control": {"type": "ephemeral"},
-                    }
-                ],
-                tools=[tool_def],
-                tool_choice={"type": "tool", "name": tool_name},
-                messages=[{"role": "user", "content": user_msg}],
-            )
+        response = ensure_tool_use(
+            lambda: call_with_retry(
+                lambda: client.messages.create(
+                    model=model,
+                    max_tokens=2048,
+                    system=[
+                        {
+                            "type": "text",
+                            "text": system_prompt,
+                            "cache_control": {"type": "ephemeral"},
+                        }
+                    ],
+                    **tool_kwargs(model, tool_def),
+                    messages=[{"role": "user", "content": user_msg}],
+                )
+            ),
+            tool_name,
         )
     except anthropic.APIError as e:
         raise SpecialistError(f"Anthropic API call failed: {e}") from e
@@ -527,23 +530,26 @@ def fix_mermaid_spec(
         f"Return a fixed spec that parses cleanly."
     )
     from tools.anthropic_retry import call_with_retry
+    from tools.llm_shape import ensure_tool_use, tool_kwargs
 
     try:
-        response = call_with_retry(
-            lambda: client.messages.create(
-                model=model,
-                max_tokens=2048,
-                system=[
-                    {
-                        "type": "text",
-                        "text": MERMAID_FIX_SYSTEM,
-                        "cache_control": {"type": "ephemeral"},
-                    }
-                ],
-                tools=[MERMAID_FIX_TOOL],
-                tool_choice={"type": "tool", "name": "fix_mermaid_spec"},
-                messages=[{"role": "user", "content": user_msg}],
-            )
+        response = ensure_tool_use(
+            lambda: call_with_retry(
+                lambda: client.messages.create(
+                    model=model,
+                    max_tokens=2048,
+                    system=[
+                        {
+                            "type": "text",
+                            "text": MERMAID_FIX_SYSTEM,
+                            "cache_control": {"type": "ephemeral"},
+                        }
+                    ],
+                    **tool_kwargs(model, MERMAID_FIX_TOOL),
+                    messages=[{"role": "user", "content": user_msg}],
+                )
+            ),
+            "fix_mermaid_spec",
         )
     except Exception as e:
         return bad_spec, f"fixer API call failed: {e}", True

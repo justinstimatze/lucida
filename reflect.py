@@ -274,23 +274,26 @@ def reflect_on_recent_cells(
 
     client = anthropic.Anthropic(api_key=api_key)
     from tools.anthropic_retry import call_with_retry
+    from tools.llm_shape import ensure_tool_use, tool_kwargs
 
     try:
-        response = call_with_retry(
-            lambda: client.messages.create(
-                model=model,
-                max_tokens=2048,
-                system=[
-                    {
-                        "type": "text",
-                        "text": SYSTEM_PROMPT,
-                        "cache_control": {"type": "ephemeral"},
-                    }
-                ],
-                tools=[REFLECT_TOOL],
-                tool_choice={"type": "tool", "name": "reflect"},
-                messages=[{"role": "user", "content": content}],
-            )
+        response = ensure_tool_use(
+            lambda: call_with_retry(
+                lambda: client.messages.create(
+                    model=model,
+                    max_tokens=2048,
+                    system=[
+                        {
+                            "type": "text",
+                            "text": SYSTEM_PROMPT,
+                            "cache_control": {"type": "ephemeral"},
+                        }
+                    ],
+                    **tool_kwargs(model, REFLECT_TOOL),
+                    messages=[{"role": "user", "content": content}],
+                )
+            ),
+            "reflect",
         )
     except anthropic.APIError as e:
         raise ReflectError(f"Anthropic API call failed: {e}") from e

@@ -52,6 +52,13 @@ except ImportError:
 # This classification task leans on judgment the worked examples don't
 # fully transfer to Haiku. Don't re-flip without re-running
 # tools/classifier_agreement_check.py (spend side: tools/spend_audit.py).
+#
+# Sonnet 5.5 on this prompt, unchanged, fails the same way (2026-11-29,
+# same 72 snippets): 38% cell_type agreement with 4.6, mean confidence 0.45
+# against 0.76, suppress band 10/72 -> 54/72, nearly all as text. It reads
+# the demote-to-text rules and confidence caps literally. The request shape
+# for it works (tools/llm_shape.py); the prompt needs re-tuning before the
+# default moves.
 DEFAULT_MODEL = os.environ.get("LUCIDA_CLASSIFIER_MODEL", "claude-sonnet-4-6")
 
 # Cache TTL for the ~11.5K-token classifier prefix. Default 1h: the 5m
@@ -424,23 +431,26 @@ def classify(
         user_msg = f"{user_msg}\n\n{_build_quota_text(quota_state)}"
 
     from tools.anthropic_retry import call_with_retry
+    from tools.llm_shape import ensure_tool_use, tool_kwargs
 
     try:
-        response = call_with_retry(
-            lambda: client.messages.create(
-                model=model,
-                max_tokens=512,
-                system=[
-                    {
-                        "type": "text",
-                        "text": SYSTEM_PROMPT,
-                        "cache_control": {"type": "ephemeral", "ttl": CACHE_TTL},
-                    }
-                ],
-                tools=[CLASSIFY_TOOL],
-                tool_choice={"type": "tool", "name": "classify_cell"},
-                messages=[{"role": "user", "content": user_msg}],
-            )
+        response = ensure_tool_use(
+            lambda: call_with_retry(
+                lambda: client.messages.create(
+                    model=model,
+                    max_tokens=512,
+                    system=[
+                        {
+                            "type": "text",
+                            "text": SYSTEM_PROMPT,
+                            "cache_control": {"type": "ephemeral", "ttl": CACHE_TTL},
+                        }
+                    ],
+                    **tool_kwargs(model, CLASSIFY_TOOL),
+                    messages=[{"role": "user", "content": user_msg}],
+                )
+            ),
+            "classify_cell",
         )
     except anthropic.APIError as e:
         raise ClassifierError(f"Anthropic API call failed: {e}") from e

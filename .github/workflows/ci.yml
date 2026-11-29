@@ -74,7 +74,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install security tools
-        run: pip install --upgrade pip bandit pip-audit
+        run: pip install --upgrade pip setuptools bandit pip-audit
       - name: Bandit — static security analysis
         run: |
           bandit -r . \
