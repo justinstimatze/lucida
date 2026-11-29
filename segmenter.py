@@ -144,23 +144,26 @@ def segment_document(text: str, model: str = DEFAULT_MODEL) -> SegmentationResul
     user_msg = f"Document:\n\n{text.strip()}"
 
     from tools.anthropic_retry import call_with_retry
+    from tools.llm_shape import ensure_tool_use, tool_kwargs
 
     try:
-        response = call_with_retry(
-            lambda: client.messages.create(
-                model=model,
-                max_tokens=4096,
-                system=[
-                    {
-                        "type": "text",
-                        "text": SYSTEM_PROMPT,
-                        "cache_control": {"type": "ephemeral"},
-                    }
-                ],
-                tools=[SEGMENT_TOOL],
-                tool_choice={"type": "tool", "name": "build_segments"},
-                messages=[{"role": "user", "content": user_msg}],
-            )
+        response = ensure_tool_use(
+            lambda: call_with_retry(
+                lambda: client.messages.create(
+                    model=model,
+                    max_tokens=4096,
+                    system=[
+                        {
+                            "type": "text",
+                            "text": SYSTEM_PROMPT,
+                            "cache_control": {"type": "ephemeral"},
+                        }
+                    ],
+                    **tool_kwargs(model, SEGMENT_TOOL),
+                    messages=[{"role": "user", "content": user_msg}],
+                )
+            ),
+            "build_segments",
         )
     except anthropic.APIError as e:
         raise SegmenterError(f"Anthropic API call failed: {e}") from e

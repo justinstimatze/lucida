@@ -205,23 +205,26 @@ def evaluate_substrate_cell(
     )
 
     from tools.anthropic_retry import call_with_retry
+    from tools.llm_shape import ensure_tool_use, tool_kwargs
 
     try:
-        response = call_with_retry(
-            lambda: client.messages.create(
-                model=model,
-                max_tokens=1024,
-                system=[
-                    {
-                        "type": "text",
-                        "text": SYSTEM_PROMPT,
-                        "cache_control": {"type": "ephemeral"},
-                    }
-                ],
-                tools=[EVALUATE_TOOL],
-                tool_choice={"type": "tool", "name": "evaluate_substrate_cell"},
-                messages=[{"role": "user", "content": user_text}],
-            )
+        response = ensure_tool_use(
+            lambda: call_with_retry(
+                lambda: client.messages.create(
+                    model=model,
+                    max_tokens=1024,
+                    system=[
+                        {
+                            "type": "text",
+                            "text": SYSTEM_PROMPT,
+                            "cache_control": {"type": "ephemeral"},
+                        }
+                    ],
+                    **tool_kwargs(model, EVALUATE_TOOL),
+                    messages=[{"role": "user", "content": user_text}],
+                )
+            ),
+            "evaluate_substrate_cell",
         )
     except anthropic.APIError as e:
         raise TextEvaluatorError(f"Anthropic API call failed: {e}") from e
