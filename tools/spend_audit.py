@@ -34,9 +34,11 @@ try:
 except ImportError:
     pass
 
-# $/MTok input, output (Sonnet 4.6 / Haiku 4.5, 2026-06)
+# $/MTok input, output. "sonnet" is Sonnet 4.6 (all cells minted before the
+# 5.5 default); "sonnet55" is Sonnet 5.5.
 PRICES = {
     "sonnet": (3.00, 15.00),
+    "sonnet55": (2.00, 10.00),
     "haiku": (1.00, 5.00),
 }
 CACHE_READ_MULT = 0.10
@@ -116,7 +118,7 @@ def calibrate(cells: list[dict]) -> Ratios:
         for s in samples:
             chars += len(s)
             toks += client.messages.count_tokens(
-                model="claude-sonnet-4-6",
+                model="claude-sonnet-5-5",
                 messages=[{"role": "user", "content": s}],
             ).input_tokens
         return chars / max(toks, 1)
@@ -148,7 +150,13 @@ def audit(cells: list[dict], r: Ratios) -> dict[str, StageTotals]:
 
         m = CLASSIFIER_RE.search(notes)
         if m:
-            family = "haiku" if "haiku" in m.group(1) else "sonnet"
+            family = (
+                "haiku"
+                if "haiku" in m.group(1)
+                else "sonnet55"
+                if "5-5" in m.group(1)
+                else "sonnet"
+            )
             st = stages[f"classifier({family})"]
             st.model = family
             st.calls += 1

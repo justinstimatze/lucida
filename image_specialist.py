@@ -39,7 +39,7 @@ except ImportError:
     pass
 
 
-DEFAULT_MODEL = os.environ.get("LUCIDA_IMAGE_SPECIALIST_MODEL", "claude-sonnet-4-6")
+DEFAULT_MODEL = os.environ.get("LUCIDA_IMAGE_SPECIALIST_MODEL", "claude-sonnet-5-5")
 
 
 SYSTEM_PROMPT = """You are the image specialist for lucida. Given a conversation snippet that the upstream classifier has already decided warrants an image cell, your job is to extract the load-bearing visual brief that the image should render -- and to recognize when the classifier got it wrong and the snippet shouldn't be visualized at all.
@@ -181,14 +181,14 @@ def shape_prompt(snippet: str, context: str = "", model: str = DEFAULT_MODEL) ->
     user_msg = f"Snippet:\n{snippet.strip()}\n\nContext:\n{context.strip() or '(none)'}"
 
     from tools.anthropic_retry import call_with_retry
-    from tools.llm_shape import ensure_tool_use, tool_kwargs
+    from tools.llm_shape import ensure_tool_use, max_tokens, tool_kwargs
 
     try:
         response = ensure_tool_use(
             lambda: call_with_retry(
                 lambda: client.messages.create(
                     model=model,
-                    max_tokens=1024,
+                    max_tokens=max_tokens(model, 1024),
                     system=[
                         {
                             "type": "text",

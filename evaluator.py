@@ -35,7 +35,7 @@ except ImportError:
     pass
 
 
-DEFAULT_MODEL = os.environ.get("LUCIDA_EVALUATOR_MODEL", "claude-sonnet-4-6")
+DEFAULT_MODEL = os.environ.get("LUCIDA_EVALUATOR_MODEL", "claude-sonnet-5-5")
 
 
 SYSTEM_PROMPT = """You are the cell evaluator for lucida -- you score a single image cell against its trigger snippet to decide whether the image-specialist + Gemini collaboration got it right.
@@ -276,14 +276,14 @@ def evaluate_image_cell(
     ]
 
     from tools.anthropic_retry import call_with_retry
-    from tools.llm_shape import ensure_tool_use, tool_kwargs
+    from tools.llm_shape import ensure_tool_use, max_tokens, tool_kwargs
 
     try:
         response = ensure_tool_use(
             lambda: call_with_retry(
                 lambda: client.messages.create(
                     model=model,
-                    max_tokens=768,
+                    max_tokens=max_tokens(model, 768),
                     system=[
                         {
                             "type": "text",

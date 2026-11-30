@@ -31,7 +31,7 @@ except ImportError:
     pass
 
 
-DEFAULT_MODEL = os.environ.get("LUCIDA_SEGMENTER_MODEL", "claude-sonnet-4-6")
+DEFAULT_MODEL = os.environ.get("LUCIDA_SEGMENTER_MODEL", "claude-sonnet-5-5")
 
 
 SYSTEM_PROMPT = """You are the segmenter for lucida -- a co-evolving notebook of generated artifacts. You read a document and identify the salient passages that are each worth their own notebook cell. Each passage you identify becomes a snippet that lucida's classifier + specialists will turn into an artifact (chart, diagram, scene, table, text caption).
@@ -144,14 +144,14 @@ def segment_document(text: str, model: str = DEFAULT_MODEL) -> SegmentationResul
     user_msg = f"Document:\n\n{text.strip()}"
 
     from tools.anthropic_retry import call_with_retry
-    from tools.llm_shape import ensure_tool_use, tool_kwargs
+    from tools.llm_shape import ensure_tool_use, max_tokens, tool_kwargs
 
     try:
         response = ensure_tool_use(
             lambda: call_with_retry(
                 lambda: client.messages.create(
                     model=model,
-                    max_tokens=4096,
+                    max_tokens=max_tokens(model, 4096),
                     system=[
                         {
                             "type": "text",

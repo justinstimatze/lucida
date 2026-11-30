@@ -34,7 +34,7 @@ except ImportError:
     pass
 
 
-DEFAULT_MODEL = os.environ.get("LUCIDA_SPECIALIST_MODEL", "claude-sonnet-4-6")
+DEFAULT_MODEL = os.environ.get("LUCIDA_SPECIALIST_MODEL", "claude-sonnet-5-5")
 
 
 class SpecialistError(RuntimeError):
@@ -81,14 +81,14 @@ def _call_specialist(
     user_msg = f"{hint_block}Snippet:\n{snippet.strip()}\n\nContext:\n{context.strip() or '(none)'}"
 
     from tools.anthropic_retry import call_with_retry
-    from tools.llm_shape import ensure_tool_use, tool_kwargs
+    from tools.llm_shape import ensure_tool_use, max_tokens, tool_kwargs
 
     try:
         response = ensure_tool_use(
             lambda: call_with_retry(
                 lambda: client.messages.create(
                     model=model,
-                    max_tokens=2048,
+                    max_tokens=max_tokens(model, 2048),
                     system=[
                         {
                             "type": "text",
@@ -530,14 +530,14 @@ def fix_mermaid_spec(
         f"Return a fixed spec that parses cleanly."
     )
     from tools.anthropic_retry import call_with_retry
-    from tools.llm_shape import ensure_tool_use, tool_kwargs
+    from tools.llm_shape import ensure_tool_use, max_tokens, tool_kwargs
 
     try:
         response = ensure_tool_use(
             lambda: call_with_retry(
                 lambda: client.messages.create(
                     model=model,
-                    max_tokens=2048,
+                    max_tokens=max_tokens(model, 2048),
                     system=[
                         {
                             "type": "text",

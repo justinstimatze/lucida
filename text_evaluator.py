@@ -38,7 +38,7 @@ except ImportError:
 # carries a worked example that pushes the prefix past Sonnet's 2048-token
 # cache floor, so the cache_control marker actually fires (it was silently
 # inert below the floor).
-DEFAULT_MODEL = os.environ.get("LUCIDA_TEXT_EVALUATOR_MODEL", "claude-sonnet-4-6")
+DEFAULT_MODEL = os.environ.get("LUCIDA_TEXT_EVALUATOR_MODEL", "claude-sonnet-5-5")
 
 
 SYSTEM_PROMPT = """You are the substrate-hallucination evaluator for lucida. Your job: check whether a generated structural artifact (a vega-lite spec, a mermaid graph, or an HTML comparison table) contains claims that the trigger snippet does NOT support.
@@ -205,14 +205,14 @@ def evaluate_substrate_cell(
     )
 
     from tools.anthropic_retry import call_with_retry
-    from tools.llm_shape import ensure_tool_use, tool_kwargs
+    from tools.llm_shape import ensure_tool_use, max_tokens, tool_kwargs
 
     try:
         response = ensure_tool_use(
             lambda: call_with_retry(
                 lambda: client.messages.create(
                     model=model,
-                    max_tokens=1024,
+                    max_tokens=max_tokens(model, 1024),
                     system=[
                         {
                             "type": "text",

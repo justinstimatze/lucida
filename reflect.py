@@ -39,7 +39,7 @@ except ImportError:
     pass
 
 
-DEFAULT_MODEL = os.environ.get("LUCIDA_REFLECT_MODEL", "claude-sonnet-4-6")
+DEFAULT_MODEL = os.environ.get("LUCIDA_REFLECT_MODEL", "claude-sonnet-5-5")
 
 
 SYSTEM_PROMPT = """You are the reflective layer for lucida -- a co-evolving notebook of generated artifacts that accretes alongside conversation.
@@ -274,14 +274,14 @@ def reflect_on_recent_cells(
 
     client = anthropic.Anthropic(api_key=api_key)
     from tools.anthropic_retry import call_with_retry
-    from tools.llm_shape import ensure_tool_use, tool_kwargs
+    from tools.llm_shape import ensure_tool_use, max_tokens, tool_kwargs
 
     try:
         response = ensure_tool_use(
             lambda: call_with_retry(
                 lambda: client.messages.create(
                     model=model,
-                    max_tokens=2048,
+                    max_tokens=max_tokens(model, 2048),
                     system=[
                         {
                             "type": "text",

@@ -18,7 +18,7 @@ either model. cache_control is set on the last system block.
 ClassifierResult exposes cache_read_tokens / cache_creation_tokens so the
 orchestrator can report hit/miss and we can verify behavior empirically.
 
-Model selection via LUCIDA_CLASSIFIER_MODEL. Defaults to claude-sonnet-4-6.
+Model selection via LUCIDA_CLASSIFIER_MODEL. Defaults to claude-sonnet-5-5.
 The classifier is the highest-volume call in the pipeline (one per segment;
 tools/spend_audit.py measured ~44% of recorded spend), so Haiku 4.5 was
 trialed for the ~3x saving and rejected on quality -- see the DEFAULT_MODEL
@@ -42,24 +42,17 @@ except ImportError:
     pass
 
 
-# Stays on Sonnet, but NOT for the old reason. The old comment argued the
-# prompt (~2.5K tokens) was under Haiku's 4096-token cache floor; that's
-# stale -- the prefix is ~11.5K now and caching fires on both models. Haiku
-# was then tried for the ~3x saving and REJECTED empirically (2026-06-10,
-# 72 stratified historical snippets, both models on this prompt): 36%
-# cell_type agreement, and Haiku collapsed to text@<0.6 on half the sample
-# (suppress band 7/72 -> 36/72), which would silently kill half the mints.
-# This classification task leans on judgment the worked examples don't
-# fully transfer to Haiku. Don't re-flip without re-running
+# Sonnet 5.5 follows this prompt's suppress rules (runtime chatter, code
+# fragments, status notes, self-referential injections -> text@<0.6) where
+# Sonnet 4.6 mostly found a viz anyway. Scored against blind labels written
+# from these rules alone, on two disjoint 72-snippet stratified samples
+# (2026-11-29): 5.5 81% / 79%, 4.6 25% / 32%. Expect roughly a quarter of
+# 4.6's mint rate; that is the rules as written. 5.5 also scores lower than
+# 4.6 overall, so more renders carry the [draft] tag (0.6-0.8). Haiku was
+# rejected for this stage (36% agreement with 4.6, suppress band 7/72 ->
+# 36/72). Before any classifier-model swap, re-run
 # tools/classifier_agreement_check.py (spend side: tools/spend_audit.py).
-#
-# Sonnet 5.5 on this prompt, unchanged, fails the same way (2026-11-29,
-# same 72 snippets): 38% cell_type agreement with 4.6, mean confidence 0.45
-# against 0.76, suppress band 10/72 -> 54/72, nearly all as text. It reads
-# the demote-to-text rules and confidence caps literally. The request shape
-# for it works (tools/llm_shape.py); the prompt needs re-tuning before the
-# default moves.
-DEFAULT_MODEL = os.environ.get("LUCIDA_CLASSIFIER_MODEL", "claude-sonnet-4-6")
+DEFAULT_MODEL = os.environ.get("LUCIDA_CLASSIFIER_MODEL", "claude-sonnet-5-5")
 
 # Cache TTL for the ~11.5K-token classifier prefix. Default 1h: the 5m
 # cache dies during any >5min conversation lull, and each re-write costs
@@ -431,14 +424,14 @@ def classify(
         user_msg = f"{user_msg}\n\n{_build_quota_text(quota_state)}"
 
     from tools.anthropic_retry import call_with_retry
-    from tools.llm_shape import ensure_tool_use, tool_kwargs
+    from tools.llm_shape import ensure_tool_use, max_tokens, tool_kwargs
 
     try:
         response = ensure_tool_use(
             lambda: call_with_retry(
                 lambda: client.messages.create(
                     model=model,
-                    max_tokens=512,
+                    max_tokens=max_tokens(model, 512),
                     system=[
                         {
                             "type": "text",
