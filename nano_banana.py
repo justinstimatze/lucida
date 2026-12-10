@@ -103,7 +103,10 @@ def _client_and_types():
         raise NanoBananaError(
             "google-genai not installed. run `uv pip install -e .` or `pip install google-genai`."
         ) from e
-    return genai.Client(api_key=api_key), types
+    # google-genai 3.x defaults the Developer API to v1; image generation was
+    # built and verified against v1beta, so keep that explicit.
+    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(api_version="v1beta"))
+    return client, types
 
 
 def _extract_image_bytes_or_reasons(resp) -> tuple[bytes | None, list]:
