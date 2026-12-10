@@ -16,7 +16,7 @@ image = [
     "Pillow>=12.3.0",
 ]
 dev = [
-    "ruff>=0.15.20",
+    "ruff>=0.17.6",
     "mypy>=2.1.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
