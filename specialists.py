@@ -34,7 +34,7 @@ except ImportError:
     pass
 
 
-DEFAULT_MODEL = os.environ.get("LUCIDA_SPECIALIST_MODEL", "claude-sonnet-5-5")
+DEFAULT_MODEL = os.environ.get("LUCIDA_SPECIALIST_MODEL", "claude-sonnet-5-6")
 
 
 class SpecialistError(RuntimeError):

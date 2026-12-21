@@ -31,7 +31,7 @@ except ImportError:
     pass
 
 
-DEFAULT_MODEL = os.environ.get("LUCIDA_SEGMENTER_MODEL", "claude-sonnet-5-5")
+DEFAULT_MODEL = os.environ.get("LUCIDA_SEGMENTER_MODEL", "claude-sonnet-5-6")
 
 
 SYSTEM_PROMPT = """You are the segmenter for lucida -- a co-evolving notebook of generated artifacts. You read a document and identify the salient passages that are each worth their own notebook cell. Each passage you identify becomes a snippet that lucida's classifier + specialists will turn into an artifact (chart, diagram, scene, table, text caption).

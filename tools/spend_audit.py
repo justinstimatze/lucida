@@ -118,7 +118,7 @@ def calibrate(cells: list[dict]) -> Ratios:
         for s in samples:
             chars += len(s)
             toks += client.messages.count_tokens(
-                model="claude-sonnet-5-5",
+                model="claude-sonnet-5-6",
                 messages=[{"role": "user", "content": s}],
             ).input_tokens
         return chars / max(toks, 1)
