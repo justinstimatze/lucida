@@ -13,6 +13,17 @@ def test_sonnet_55_gets_auto_choice_and_quiet_thinking():
     assert kw["thinking"] == {"type": "between_tools"}
 
 
+def test_sonnet_56_gets_auto_choice_and_low_effort():
+    # Sonnet 5.6 returns a 400 for thinking "disabled" and "between_tools".
+    kw = llm_shape.tool_kwargs("claude-sonnet-5-6", TOOL)
+    assert kw == {
+        "tools": [TOOL],
+        "tool_choice": {"type": "auto"},
+        "output_config": {"effort": "low"},
+    }
+    assert llm_shape.max_tokens("claude-sonnet-5-6", 768) > 768 + 1024
+
+
 def test_older_sonnet_keeps_the_forced_tool():
     kw = llm_shape.tool_kwargs("claude-sonnet-4-6", TOOL)
     assert kw == {"tools": [TOOL], "tool_choice": {"type": "tool", "name": "classify_cell"}}

@@ -38,7 +38,7 @@ except ImportError:
 # carries a worked example that pushes the prefix past Sonnet's 2048-token
 # cache floor, so the cache_control marker actually fires (it was silently
 # inert below the floor).
-DEFAULT_MODEL = os.environ.get("LUCIDA_TEXT_EVALUATOR_MODEL", "claude-sonnet-5-5")
+DEFAULT_MODEL = os.environ.get("LUCIDA_TEXT_EVALUATOR_MODEL", "claude-sonnet-5-6")
 
 
 SYSTEM_PROMPT = """You are the substrate-hallucination evaluator for lucida. Your job: check whether a generated structural artifact (a vega-lite spec, a mermaid graph, or an HTML comparison table) contains claims that the trigger snippet does NOT support.

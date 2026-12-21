@@ -50,7 +50,9 @@ except ImportError:
 # 4.6's mint rate; that is the rules as written. 5.5 also scores lower than
 # 4.6 overall, so more renders carry the [draft] tag (0.6-0.8). Haiku was
 # rejected for this stage (36% agreement with 4.6, suppress band 7/72 ->
-# 36/72). Before any classifier-model swap, re-run
+# 36/72). Sonnet 5.6 is not the default here: it agreed with 5.5 on 46 of 72
+# cell types and suppressed 35 snippets where 5.5 suppressed 52, and it has not
+# been scored against rule labels. Before any classifier-model swap, re-run
 # tools/classifier_agreement_check.py (spend side: tools/spend_audit.py).
 DEFAULT_MODEL = os.environ.get("LUCIDA_CLASSIFIER_MODEL", "claude-sonnet-5-5")
 

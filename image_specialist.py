@@ -39,7 +39,7 @@ except ImportError:
     pass
 
 
-DEFAULT_MODEL = os.environ.get("LUCIDA_IMAGE_SPECIALIST_MODEL", "claude-sonnet-5-5")
+DEFAULT_MODEL = os.environ.get("LUCIDA_IMAGE_SPECIALIST_MODEL", "claude-sonnet-5-6")
 
 
 SYSTEM_PROMPT = """You are the image specialist for lucida. Given a conversation snippet that the upstream classifier has already decided warrants an image cell, your job is to extract the load-bearing visual brief that the image should render -- and to recognize when the classifier got it wrong and the snippet shouldn't be visualized at all.

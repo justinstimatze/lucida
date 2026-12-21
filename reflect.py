@@ -39,7 +39,7 @@ except ImportError:
     pass
 
 
-DEFAULT_MODEL = os.environ.get("LUCIDA_REFLECT_MODEL", "claude-sonnet-5-5")
+DEFAULT_MODEL = os.environ.get("LUCIDA_REFLECT_MODEL", "claude-sonnet-5-6")
 
 
 SYSTEM_PROMPT = """You are the reflective layer for lucida -- a co-evolving notebook of generated artifacts that accretes alongside conversation.
