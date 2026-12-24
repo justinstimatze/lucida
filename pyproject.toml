@@ -5,7 +5,7 @@ description = "Real-time visualization dashboard for Claude Code — mints Vega 
 requires-python = ">=3.11"
 dependencies = [
     "python-dotenv>=1.2.4",
-    "anthropic>=2.21.0",
+    "anthropic>=2.24.0",
 ]
 license = "MIT"
 readme = "README.md"
